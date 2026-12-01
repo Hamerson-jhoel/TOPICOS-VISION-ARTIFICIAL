@@ -1,37 +1,71 @@
-# Brain Tumor AI 3D — atlas anatómico fsaverage5
+# 🧠 Brain Tumor AI 2D
 
-Esta versión conserva la clasificación ResNet50, Grad-CAM y las métricas de la versión anterior, y reemplaza las superficies cerebrales artificiales por **superficies piales anatómicas de referencia del atlas FreeSurfer fsaverage5**.
+Aplicación interactiva para la clasificación de tumores cerebrales mediante ResNet50, Grad-CAM y visualización de un atlas cerebral 3D de referencia.
 
-## Versión 4
+## 1. Requisitos previos
 
-Solo clasificación 2D, Grad-CAM, atlas 3D ilustrativo vinculado a la clase y resultados del entrenamiento. No requiere Colab, MONAI ni archivos NIfTI.
+- Python 3.11 (recomendado).
+- Visual Studio Code.
+- Conexión a Internet para la primera ejecución.
 
-## Instalación en Windows / VS Code
+## 2. Descargar el proyecto
 
-1. Descomprime el ZIP y abre la **carpeta interior** `Brain_Tumor_AI_3D` que contiene `app.py` y `requirements.txt`.
-2. Abre Terminal → Nueva terminal.
-3. Ejecuta:
+Descargar el repositorio desde GitHub mediante:
 
-```powershell
+**Code → Download ZIP**
+
+Descomprimir el archivo y abrir en Visual Studio Code la carpeta:
+
+`PROYECTO_TOPICOS/Brain_Tumor_AI_3D`
+
+## 3. Instalar las dependencias
+
+Abrir una terminal en Visual Studio Code y ejecutar:
+
+```bash
 python -m pip install -r requirements.txt
+```
+
+Esperar hasta que finalice la instalación.
+
+## 4. Ejecutar la aplicación
+
+En la misma terminal, ejecutar:
+
+```bash
 python -m streamlit run app.py
 ```
 
-4. Abre http://localhost:8501 y selecciona «Cerebro 3D de referencia».
+La aplicación se abrirá automáticamente en el navegador.
 
-**Importante:** la primera vez, `nilearn` necesita **Internet** para descargar el atlas `fsaverage5`; lo guarda en caché para usos posteriores. Si aparece un error de descarga, comprueba la conexión y vuelve a cargar la página.
+También se puede acceder mediante:
 
-## Limitaciones
+http://localhost:8501
 
-- El atlas muestra un **cerebro anatómico genérico**, no una reconstrucción del paciente.
-- El marcador rojo es una **posición ilustrativa fija** según la clase; **no** se calcula a partir de la imagen subida ni de Grad-CAM.
-- Un JPG de una sola sección no permite reconstruir la forma, profundidad ni volumen real del tumor.
-- La segmentación 3D real necesita MRI volumétrica compatible (NIfTI/DICOM) y máscaras o un segmentador validado.
-- La aplicación es un **prototipo académico, no un dispositivo diagnóstico**.
+## 5. Descarga automática del modelo ResNet50
 
-## Atlas
+No es necesario descargar manualmente los pesos del modelo ni realizar un nuevo entrenamiento.
 
-Se descarga mediante `nilearn.datasets.fetch_surf_fsaverage(mesh='fsaverage5')` y se leen las superficies `pial_left` y `pial_right`. Conserva las condiciones y atribución de las fuentes del atlas FreeSurfer.
+Al clasificar la primera imagen, la aplicación descargará automáticamente el modelo entrenado (aproximadamente 90 MB) desde GitHub Releases.
 
+- Versión: v1.0.
+- Archivo: modelo_resnet50.pth.
+- Verificación de integridad: SHA-256.
+- Carpeta de almacenamiento: models/.
 
-V5: proyección didáctica del centro de la región dominante Grad-CAM en vista superior (supone corte axial). Sin registro, profundidad ni tamaño medidos.
+[Enlace del modelo entrenado](https://github.com/Hamerson-jhoel/TOPICOS-VISION-ARTIFICIAL/releases/download/v1.0/modelo_resnet50.pth)
+
+El modelo quedará almacenado localmente, por lo que no será necesario descargarlo nuevamente en las siguientes ejecuciones.
+
+El atlas cerebral también requiere conexión a Internet durante su descarga inicial.
+
+## 6. Consideraciones
+
+- No se requiere GPU.
+- No se requiere Google Colab.
+- No se requiere volver a entrenar ResNet50.
+- Se admiten imágenes de resonancia magnética en formato JPG, JPEG y PNG.
+- La aplicación es un prototipo académico y no constituye una herramienta de diagnóstico clínico.
+
+La metodología, arquitectura y resultados del proyecto se encuentran detallados en la presentación adjunta al repositorio.
+
