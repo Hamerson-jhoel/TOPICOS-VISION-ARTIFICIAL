@@ -30,17 +30,20 @@ Esperar hasta que finalice la instalación.
 
 ## 4. Ejecutar la aplicación
 
-En la misma terminal, ejecutar:
+Una vez instaladas las dependencias, ejecutar el siguiente comando en la terminal de Visual Studio Code:
 
 ```bash
 python -m streamlit run app.py
 ```
 
-La aplicación se abrirá automáticamente en el navegador.
+Streamlit iniciará un servidor local y abrirá automáticamente la aplicación en el navegador.
 
-También se puede acceder mediante:
+Si el navegador no se abre automáticamente, copiar y abrir la dirección local que aparece en la terminal.
 
-http://localhost:8501
+**Importante:** la terminal debe permanecer abierta y el código debe estar en ejecución para poder utilizar la aplicación.
+
+Para detener la aplicación, presionar `Ctrl + C` en la terminal.
+
 
 ## 5. Descarga automática del modelo ResNet50
 
