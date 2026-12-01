@@ -1,0 +1,22 @@
+{
+  "arquitectura": "resnet50",
+  "capa_final": "Sequential(Dropout(0.3), Linear(2048, n_clases))",
+  "clases": [
+    "glioma",
+    "meningioma",
+    "notumor",
+    "pituitary"
+  ],
+  "tam_img": 224,
+  "media": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "capa_gradcam": "layer4[-1]"
+}
