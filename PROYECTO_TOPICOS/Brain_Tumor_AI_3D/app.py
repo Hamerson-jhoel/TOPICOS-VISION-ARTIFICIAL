@@ -1,4 +1,7 @@
 import io
+import hashlib
+import tempfile
+from urllib.request import urlopen
 import json
 from pathlib import Path
 
@@ -16,11 +19,57 @@ CLASSES = CONFIG["clases"]
 DISPLAY = {"glioma": "Glioma", "meningioma": "Meningioma", "notumor": "Sin tumor", "pituitary": "Tumor pituitario"}
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
+MODEL_PATH = BASE / "models" / "modelo_resnet50.pth"
+MODEL_URL = "https://github.com/Hamerson-jhoel/TOPICOS-VISION-ARTIFICIAL/releases/download/v1.0/modelo_resnet50.pth"
+MODEL_SHA256 = "d9030aa78088e53cd0869786b9bc873ac04e33bfefc2911ffceb05d81a494a40"
+
+
+def ensure_model():
+    if MODEL_PATH.is_file():
+        with MODEL_PATH.open("rb") as f:
+            digest = hashlib.sha256()
+            for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                digest.update(chunk)
+        if digest.hexdigest() == MODEL_SHA256:
+            return MODEL_PATH
+        st.warning("Los pesos locales no coinciden con la versión publicada. Se descargarán nuevamente.")
+    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+    progress = st.progress(0, text="Descargando ResNet50 desde GitHub...")
+    temp_path = None
+    try:
+        digest = hashlib.sha256()
+        with urlopen(MODEL_URL, timeout=60) as response:
+            total = int(response.headers.get("Content-Length") or 0)
+            received = 0
+            with tempfile.NamedTemporaryFile(dir=MODEL_PATH.parent, suffix=".part", delete=False) as f:
+                temp_path = Path(f.name)
+                while True:
+                    chunk = response.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    f.write(chunk)
+                    digest.update(chunk)
+                    received += len(chunk)
+                    progress.progress(min(received / total, 1.0) if total else 0,
+                                      text=f"Descargando ResNet50: {received / 1024**2:.1f} MB")
+        if digest.hexdigest() != MODEL_SHA256:
+            raise ValueError("La verificación SHA-256 del modelo descargado falló.")
+        temp_path.replace(MODEL_PATH)
+        progress.progress(1.0, text="Modelo descargado y verificado correctamente.")
+        return MODEL_PATH
+    except Exception as exc:
+        raise RuntimeError(f"No se pudo descargar el modelo. Comprueba Internet y el acceso a GitHub Releases. {exc}") from exc
+    finally:
+        if temp_path is not None:
+            temp_path.unlink(missing_ok=True)
+        progress.empty()
+
+
 @st.cache_resource
 def load_model():
     model = models.resnet50(weights=None)
     model.fc = torch.nn.Sequential(torch.nn.Dropout(0.3), torch.nn.Linear(2048, len(CLASSES)))
-    weights = torch.load(BASE / "models" / "modelo_resnet50.pth", map_location="cpu", weights_only=True)
+    weights = torch.load(ensure_model(), map_location="cpu", weights_only=True)
     model.load_state_dict(weights, strict=True)
     model.to(DEVICE).eval()
     return model
