@@ -60,7 +60,7 @@ Contiene la presentación académica del proyecto, donde se explica:
 - Interpretabilidad mediante Grad-CAM.
 - Conclusiones y limitaciones.
 
-## 🚀 ¿Cómo probar el proyecto?
+##  ¿Cómo probar el proyecto?
 
 1. Descargar el repositorio desde la rama principal mediante **Code → Download ZIP** y descomprimirlo.
 2. Abrir la carpeta `Brain_Tumor_AI_3D` en Visual Studio Code.
